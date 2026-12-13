@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InstaVibe</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#fdf2f8}
+.top{background:linear-gradient(45deg,#ec4899,#a855f7);color:white;padding:14px;text-align:center;font-size:24px;font-weight:bold;position:sticky;top:0;z-index:10}
+.top span{font-size:13px;display:block;font-weight:normal;opacity:.9}
+.card{background:white;margin:12px;border-radius:16px;overflow:hidden;box-shadow:0 4px 15px #0001}
+.card img{width:100%;height:280px;object-fit:cover}
+.pad{padding:12px}
+.btn{background:linear-gradient(45deg,#ec4899,#a855f7);color:white;border:0;padding:10px 18px;border-radius:20px;font-weight:bold;cursor:pointer;width:100%;margin-top:8px}
+input,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:12px;margin-top:8px;outline:none}
+.like{font-size:22px;cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #eee;font-size:22px}
+.pro{text-align:center;padding:20px}
+.pro img{width:90px;height:90px;border-radius:50%;border:4px solid #ec4899;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="top">InstaVibe <span>Pink • Purple • Social</span></div>
+
+<div id="login" class="card pad">
+<h2>Welcome to InstaVibe 💜</h2>
+<p style="color:#666;font-size:14px;margin-top:5px">Apna naam likho aur andar aao</p>
+<input id="myName" placeholder="Apna naam likho...">
+<input id="myPic" placeholder="Apni photo ka link (optional)">
+<button class="btn" onclick="login()">Login / Signup</button>
+</div>
+
+<div id="main" style="display:none;padding-bottom:70px">
+<div class="card pad">
+<h3>✨ New Post Banao</h3>
+<input id="postImg" placeholder="Photo ka link daalo... e.g. https://picsum.photos/500">
+<textarea id="postText" placeholder="Caption likho..."></textarea>
+<button class="btn" onclick="addPost()">Post Karo</button>
+</div>
+<div id="feed"></div>
+
+<div class="card pro">
+<img id="pPic" src="https://i.pravatar.cc/150">
+<h2 id="pName">User</h2>
+<p style="color:#888">Posts: <b id="pCount">0</b> • Likes: <b id="pLikes">0</b></p>
+<button class="btn" onclick="logout()">Logout</button>
+</div>
+</div>
+
+<div class="nav"><span>🏠</span><span>🔍</span><span>➕</span><span>❤️</span><span>👤</span></div>
+
+<script>
+let user = localStorage.getItem('vibeUser') || "";
+let posts = JSON.parse(localStorage.getItem('vibePosts') || '[]');
+if(posts.length==0){
+posts=[
+{img:"https://picsum.photos/500/400?1",text:"Pehli post! Welcome to InstaVibe 💜",name:"InstaVibe Official",likes:128,comments:["Awesome!","Love this app"]},
+{img:"https://picsum.photos/500/400?2",text:"Pink + Purple = Best Combo 💖",name:"Ayesha",likes:89,comments:["So pretty!"]},
+{img:"https://picsum.photos/500/400?3",text:"New vibe, new me ✨",name:"Ali",likes:56,comments:[]}
+];
+}
+function save(){localStorage.setItem('vibePosts',JSON.stringify(posts))}
+function login(){
+let n=document.getElementById('myName').value;
+if(!n){alert('Naam likho pehle!');return}
+user=n; localStorage.setItem('vibeUser',n);
+let pic=document.getElementById('myPic').value;
+if(pic) localStorage.setItem('vibePic',pic);
+showMain();
+}
+function showMain(){
+if(!user) return;
+document.getElementById('login').style.display='none';
+document.getElementById('main').style.display='block';
+document.getElementById('pName').innerText=user;
+let pic=localStorage.getItem('vibePic');
+if(pic) document.getElementById('pPic').src=pic;
+render();
+}
+function logout(){localStorage.removeItem('vibeUser');location.reload()}
+function addPost(){
+let img=document.getElementById('postImg').value || "https://picsum.photos/500/400?"+Math.floor(Math.random()*100);
+let txt=document.getElementById('postText').value || "Meri nayi post 💜";
+posts.unshift({img:img,text:txt,name:user,likes:0,comments:[]});
+save(); render();
+document.getElementById('postText').value=""; document.getElementById('postImg').value="";
+alert('Post ho gayi!');
+}
+function likePost(i){posts[i].likes++; save(); render()}
+function addComment(i){
+let c=prompt('Comment likho:');
+if(c){posts[i].comments.push(user+": "+c); save(); render()}
+}
+function render(){
+let h="";
+let totalLikes=0;
+posts.forEach((p,i)=>{
+totalLikes+=p.likes;
+h+=`<div class="card"><div class="pad"><b>👤 ${p.name}</b></div><img src="${p.img}"><div class="pad"><span class="like" onclick="likePost(${i})">❤️</span> <b>${p.likes} likes</b><p style="margin-top:6px">${p.text}</p><p style="color:#666;font-size:13px;margin-top:6px">${p.comments.join('<br>')||'No comments yet'}</p><button class="btn" onclick="addComment(${i})">Comment Karo</button></div></div>`;
+});
+document.getElementById('feed').innerHTML=h;
+document.getElementById('pCount').innerText=posts.filter(p=>p.name==user).length;
+document.getElementById('pLikes').innerText=totalLikes;
+}
+showMain();
+</script>
+</body>
+</html>
